@@ -33,14 +33,17 @@ void menuInicial()
         if(opcao == 1)
         {
             gerarChave();
+            menuInicial();
         }
         else if(opcao == 2)
         {
             encriptar();
+            menuInicial();
         }
         else if(opcao == 3)
         {
             
+            menuInicial();
         }
         else
         {
