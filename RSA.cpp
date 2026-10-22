@@ -42,7 +42,7 @@ void menuInicial()
         }
         else if(opcao == 3)
         {
-            
+            descriptografar();
             menuInicial();
         }
         else
