@@ -48,6 +48,3 @@ void menuInicial()
         }
     }
 }
-
-
-//eu gosto de dar o bumbum
