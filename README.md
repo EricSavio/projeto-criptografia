@@ -2,4 +2,4 @@
 
 Projeto de criptografia RSA em Matemática Discreta
 
-Alunos: Eric Savio, Pedro Guedes, Pierre Gabriel
+Alunos: Eric Sávio, Pedro Guedes, Pierre Gabriel
