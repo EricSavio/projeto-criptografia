@@ -26,7 +26,7 @@ void menuInicial()
     while (opcao != 4)
     {
         system("clear");
-        cout << "\\\\\\\\\\\\\\\\\\\\ RSA //////////" << endl << endl;
+        cout << "\\\\\\\\\\\\\\\\\\\\ CRIPTOGRAFIA RSA //////////" << endl << endl;
         cout << "ESCOLHA ENTRE AS 3 OPÇÕES A SEGUIR" << endl << endl;
         cout << "1. Gerar chave pública" << endl;
         cout << "2. Encriptar" << endl;
