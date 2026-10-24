@@ -11,6 +11,7 @@ int MDC(int a, int b);
 int isPrime(int numero);
 void gerarChave();
 void menuInicial();
+void sugerirExpoente(int totient);
 
 int main()
 {
@@ -89,21 +90,28 @@ void gerarChave()
         if (!(isPrime(q)))
             cout << "O número digitado não é primo." << endl << endl;
     }
+    int totiente = (p - 1) * (q - 1);
+    
+    cout << endl << "Informe o expoente desejado.";
 
-    cout << endl << "Informe o expoente desejado: ";
+    cout << endl << "Aqui estão algumas sugestões de expoentes: ";
+    sugerirExpoente(totiente);
 
     int expoente;
+    cout << "Seu expoente: ";
     cin >> expoente;
 
     cout << endl;
 
-    int totiente = (p - 1) * (q - 1);
 
     while (MDC(expoente, totiente) != 1)
     {
         cout << "O expoente deve ser relativamente primo ao produto de cada primo menos um." << endl;
         
-        cout << "Informe o expoente desejado: ";
+        cout << "Aqui estão algumas sugestões de expoentes: ";
+        sugerirExpoente(totiente);
+
+        cout << "Seu expoente: ";
         cin >> expoente;
 
         cout << endl;
@@ -148,4 +156,29 @@ int isPrime(int numero)
     }
 
     return 1;
+}
+
+void sugerirExpoente(int totient) 
+{
+    int quantity = 15;
+    int expoente = 2;
+
+    cout << "(";
+    for(int i = 1; i <= quantity; i++)
+    {
+        while(MDC(expoente, totient) != 1)
+        {
+            expoente+=1;
+        }
+        printf("%d", expoente);
+        expoente+=1;
+        if (i != quantity)
+        {
+            cout << ", ";
+        } else 
+        {
+            cout << ")";
+        }
+    }
+    cout << endl;
 }
