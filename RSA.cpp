@@ -11,7 +11,7 @@ int MDC(int a, int b);
 int isPrime(int numero);
 void gerarChave();
 void menuInicial();
-void sugerirExpoente(int totient);
+void sugerirExpoente(int totient, int quantidade);
 
 int main()
 {
@@ -94,8 +94,45 @@ void gerarChave()
     
     cout << endl << "Informe o expoente desejado.";
 
-    cout << endl << "Aqui estão algumas sugestões de expoentes: ";
-    sugerirExpoente(totiente);
+    cout << endl << "Gostaria de sugestões de expoentes? (S/N)" << endl;
+    char resposta;
+    int quantidade = 15;
+    cin >> resposta;
+    if(resposta == 'S' || resposta=='s')
+    {
+        cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
+        cin >> quantidade;
+        if(quantidade < 2 || quantidade > 50)
+        {
+            while(quantidade < 2 || quantidade > 50)
+            {
+                system("clear");
+                cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
+                cin >> quantidade;
+            }
+        }
+        cout << endl << "Aqui estão " << quantidade << " sugestões de expoentes: ";
+        sugerirExpoente(totiente, quantidade);
+    } else if (resposta != 'N' && resposta != 'n')
+    {
+        while(resposta != 'N' && resposta != 'n')
+        {
+            if(resposta == 'S' || resposta == 's')
+            {
+                int quantidade;
+                cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
+                cin >> quantidade;
+                cout << endl << "Aqui estão " << quantidade << " sugestões de expoentes: ";
+                sugerirExpoente(totiente, quantidade);
+                break;
+            }
+            system("clear");
+            cout << endl << "Os valores aceitos são: S para confirmar e N para negar." << endl;
+            cout << endl << "Gostaria de sugestões de expoentes? (S/N)" << endl;
+            cin >> resposta;
+        } 
+    }
+    
 
     int expoente;
     cout << "Seu expoente: ";
@@ -106,10 +143,14 @@ void gerarChave()
 
     while (MDC(expoente, totiente) != 1)
     {
+        system("clear");
         cout << "O expoente deve ser relativamente primo ao produto de cada primo menos um." << endl;
         
-        cout << "Aqui estão algumas sugestões de expoentes: ";
-        sugerirExpoente(totiente);
+        if(resposta == 'S')
+        {
+            cout << endl << "Aqui estão " << quantidade << " sugestões de expoentes: ";
+            sugerirExpoente(totiente, quantidade);
+        }
 
         cout << "Seu expoente: ";
         cin >> expoente;
@@ -158,13 +199,12 @@ int isPrime(int numero)
     return 1;
 }
 
-void sugerirExpoente(int totient) 
+void sugerirExpoente(int totient, int quantidade) 
 {
-    int quantity = 15;
     int expoente = 2;
 
     cout << "(";
-    for(int i = 1; i <= quantity; i++)
+    for(int i = 1; i <= quantidade; i++)
     {
         while(MDC(expoente, totient) != 1)
         {
@@ -172,7 +212,7 @@ void sugerirExpoente(int totient)
         }
         printf("%d", expoente);
         expoente+=1;
-        if (i != quantity)
+        if (i != quantidade)
         {
             cout << ", ";
         } else 
