@@ -3,10 +3,21 @@
 #include <utility>
 #include <cmath>
 #include <string>
+#include <vector>
+#include <algorithm>
 
 using namespace std;
 
 void menuInicial();
+
+// FUNCOES NOVAS
+
+void gerarMensagemDescriptografada(int e, int d);
+void descriptografar();
+int inversoModular(int e, int modulo);
+
+//FUNCOES NOVAS
+
 void gerarChave();
 void makePublicKey(int n, int e);
 void criptografar();
@@ -58,9 +69,100 @@ void menuInicial()
         }
         else if(opcao == 3)
         {
-            //descriptografar();
+            descriptografar();
         }
     }
+}
+
+
+int inversoModular(int e, int modulo)
+{
+    if(modulo == 0)
+    {
+        return 0;
+    }
+    else if(e % modulo == 0)
+    {
+        return 0;
+    }
+
+    int mod_original = modulo;
+
+    
+    vector<int> coeficientes;
+
+    while(e % modulo != 0)
+    {
+        coeficientes.push_back(e / modulo);
+
+        int resto = e % modulo;
+        e = modulo;
+        modulo = resto;
+    }
+
+    reverse(coeficientes.begin(), coeficientes.end());
+
+    vector<int> fatores(1, 1);
+
+    int tamanho = coeficientes.size();
+
+    for(int i = 0; i < tamanho; i++)
+    {
+        if(i == 0)
+        {
+            fatores.push_back(fatores[i] * coeficientes[i]);
+        }
+        else
+        {
+            fatores.push_back((fatores[i] * coeficientes[i]) + fatores[i - 1]);
+        }
+    }
+
+    if(tamanho % 2 == 0)
+    {
+        fatores[fatores.size() - 2] *= -1;
+    }
+    else
+    {
+        fatores[fatores.size() - 1] *= -1;
+    }
+
+    return (fatores[fatores.size() - 2] % mod_original + mod_original) % mod_original;
+}
+
+
+void descriptografar()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+
+    cout << "Digite o p: ";
+    int p;
+    cin >> p;
+
+    cout << "Digite o q: ";
+    int q;
+    cin >> q;
+
+    cout << "Digite o e: ";
+    int e;
+    cin >> e;
+
+    int modulo = (p - 1) * (q - 1);
+
+    while(MDC(e, modulo) != 1)
+    {
+        cout << "O e deve ser relativamente primo ao multiplicação de cada primo menos 1" << endl;
+        cin >> e;
+    }
+
+    int d = inversoModular(e, modulo);
+
+    // >>>>> FALTA SÓ FAZER ESSA PARTE <<<<<
+    gerarMensagemDescriptografada(e, d);
 }
 
 
