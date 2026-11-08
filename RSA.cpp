@@ -11,6 +11,7 @@ using namespace std;
 
 #define int long long
 
+// Menu
 void menuInicial();
 
 // Operações matemáticas
