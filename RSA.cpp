@@ -1,6 +1,5 @@
 #include <iostream>
 #include <fstream>
-#include <utility>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -14,26 +13,25 @@ using namespace std;
 
 void menuInicial();
 
-// FUNCOES NOVAS
-
-void receberMensagemCriptografada(int e, int d, int totient);
-void descriptografar();
-int inversoModular(int e, int modulo);
-
-//FUNCOES NOVAS
-
-void gerarChave();
-void makePublicKey(int n, int e);
-void criptografar();
-void funcaoCriptografia(int tamanho_frase, string frase, int n, int e);
-int exponenciacaoModular(int num_caractere, int n, int e);
+// Operações matemáticas
 int MDC(int a, int b);
 int isPrime(int numero);
+int inversoModular(int e, int modulo);
+int exponenciacaoModular(int num_caractere, int n, int e);
+
+// Geração de chaves
+void gerarChave();
 void sugerirExpoente(int totient, int quantidade);
-void receberMensagemCriptografada(int e, int d, int produto);
-void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int tamanho, int e, int d, int produto);
+void makePublicKey(int n, int e);
 
+// Criptografia
+void criptografar();
+void funcaoCriptografia(string frase, int n, int e);
 
+// Descriptografia
+void descriptografar();
+void receberMensagemCriptografada(int d, int produto);
+void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, int produto);
 
 signed main()
 {
@@ -42,10 +40,9 @@ signed main()
     return 0;
 }
 
-
 void menuInicial()
 {
-    double opcao = 0;
+    auto opcao = 0;
 
     while (opcao != 4)
     {
@@ -55,40 +52,82 @@ void menuInicial()
         system("clear");
 #endif
 
-        cout << "\\\\\\\\\\\\\\\\\\\\ CRIPTOGRAFIA RSA //////////" << endl << endl;
-        cout << "ESCOLHA ENTRE AS 3 OPÇÕES A SEGUIR" << endl << endl;
+        cout << "======================================" << endl;
+        cout << "--------- CRIPTOGRAFIA RSA -----------" << endl;
+        cout << "======================================" << endl
+             << endl;
+
+        cout << "ESCOLHA ENTRE AS 3 OPÇÕES A SEGUIR" << endl
+             << endl;
         cout << "1. Gerar chave pública" << endl;
         cout << "2. Criptografar" << endl;
         cout << "3. Descriptografar" << endl;
-        cout << "4. Encerrar" << endl << endl;
+        cout << "4. Encerrar" << endl
+             << endl;
 
         cout << "Opcão escolhida: ";
 
         cin >> opcao;
 
-        if(opcao == 1)
+        if (opcao == 1)
         {
             gerarChave();
         }
-        else if(opcao == 2)
+        else if (opcao == 2)
         {
             criptografar();
         }
-        else if(opcao == 3)
+        else if (opcao == 3)
         {
             descriptografar();
         }
     }
 }
 
+// ==================== OPERAÇÕES MATEMÁTICAS ====================
 
-int inversoModular(int e, int modulo)
+int MDC(int a, int b)
 {
-    if(modulo == 0)
+    while (b != 0)
+    {
+        int resto = a % b;
+
+        a = b;
+        b = resto;
+    }
+
+    return a;
+}
+
+int isPrime(int numero)
+{
+    if (numero <= 1)
     {
         return 0;
     }
-    else if(e % modulo == 0)
+
+    int i = 2;
+
+    while (i <= sqrt(numero))
+    {
+        if (numero % i == 0)
+        {
+            return 0;
+        }
+
+        i++;
+    }
+
+    return 1;
+}
+
+int inversoModular(int e, int modulo)
+{
+    if (modulo == 0)
+    {
+        return 0;
+    }
+    else if (e % modulo == 0)
     {
         return 0;
     }
@@ -97,7 +136,7 @@ int inversoModular(int e, int modulo)
 
     vector<int> coeficientes;
 
-    while(e % modulo != 0)
+    while (e % modulo != 0)
     {
         coeficientes.push_back(e / modulo);
 
@@ -112,9 +151,9 @@ int inversoModular(int e, int modulo)
 
     int tamanho = coeficientes.size();
 
-    for(int i = 0; i < tamanho; i++)
+    for (int i = 0; i < tamanho; i++)
     {
-        if(i == 0)
+        if (i == 0)
         {
             fatores.push_back(fatores[i] * coeficientes[i]);
         }
@@ -124,7 +163,7 @@ int inversoModular(int e, int modulo)
         }
     }
 
-    if(tamanho % 2 == 0)
+    if (tamanho % 2 == 0)
     {
         fatores[fatores.size() - 2] *= -1;
     }
@@ -136,14 +175,13 @@ int inversoModular(int e, int modulo)
     return (fatores[fatores.size() - 2] % mod_original + mod_original) % mod_original;
 }
 
-// estudar essa funcao
 int exponenciacaoModular(int num_caractere, int n, int e)
 {
     int resultado = 1;
 
-    while(e > 0)
+    while (e > 0)
     {
-        if(e % 2 == 1)
+        if (e % 2 == 1)
         {
             resultado = (resultado * num_caractere) % n;
         }
@@ -156,96 +194,7 @@ int exponenciacaoModular(int num_caractere, int n, int e)
     return resultado;
 }
 
-
-void funcaoCriptografia(int tamanho_frase, string frase, int n, int e)
-{
-    ofstream mensagem_criptografada("mensagem-criptografada.txt");
-
-    if(!mensagem_criptografada.is_open())
-    {
-        cout << "Erro ao criar o arquivo de mensagem criptografada." << endl;
-        return;
-    }
-
-    for(int i = 0; i < tamanho_frase; i++)
-    {
-        if(i != tamanho_frase - 1)
-        {
-            if(frase[i] != ' ')
-            {
-                mensagem_criptografada << exponenciacaoModular(frase[i] - 63, n, e) << ' ';
-            }
-            else
-            {
-                mensagem_criptografada << exponenciacaoModular(28, n, e) << ' ';
-            }
-            
-        }
-
-        else
-        {
-            if(frase[i] != ' ')
-            {
-                mensagem_criptografada << exponenciacaoModular(frase[i] - 63, n, e);
-            }
-            else
-            {
-                mensagem_criptografada << exponenciacaoModular(28, n, e);
-            }
-        }
-    }
-
-    mensagem_criptografada.close();
-}
-
-
-void criptografar()
-{
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-
-    getchar(); // nao estava lendo a mensagem pois estava sobrando algum caractere no buffer, provavelmente \n
-
-    cout << "Digite a mensagem a ser criptografada: ";
-
-    string frase;
-    getline(cin, frase);
-
-    transform(frase.begin(), frase.end(), frase.begin(), ::toupper);
-
-    cout << endl << "Insira o \"n\" da chave pública: ";
-
-    int n;
-    cin >> n;
-
-    cout << "Insira o expoente \"e\" utilizado: ";
-
-    int e;
-    cin >> e;
-
-    funcaoCriptografia(frase.length(), frase, n, e);
-}
-
-
-void makePublicKey(int n, int e)
-{
-    ofstream chave_publica("chave-publica.txt");
-
-    if(chave_publica.is_open())
-    {
-        chave_publica << "n: " << n << endl;
-        chave_publica << "e: " << e << endl;
-        chave_publica.close();
-    }
-    else
-    {
-        cout << "Erro ao criar o arquivo da chave pública." << endl;
-    }
-}
-
+// ==================== GERAÇÃO DE CHAVES ====================
 
 void gerarChave()
 {
@@ -255,7 +204,10 @@ void gerarChave()
     system("clear");
 #endif
 
-    cout << "////////// GERAR CHAVE \\\\\\\\\\\\\\\\\\\\" << endl << endl;
+    cout << "======================================" << endl;
+    cout << "------------ GERAR CHAVE -------------" << endl;
+    cout << "======================================" << endl
+         << endl;
 
     int p = 0;
     int q = 0;
@@ -266,44 +218,65 @@ void gerarChave()
         cin >> p;
 
         if (!(isPrime(p)))
-            cout << "O número digitado não é primo." << endl << endl;
+        {
+            cout << "O número digitado não é primo." << endl
+                 << endl;
+            p = 0;
+        }
+        else if (p < 10)
+        {
+            cout << "O primo deve ser maior que 10" << endl
+                 << endl;
+            p = 0;
+        }
     }
-    
+
     while (!(isPrime(q)))
     {
         cout << "Digite o segundo número primo: ";
         cin >> q;
 
-        if(q == p)
+        if (q == p)
         {
-            cout << "Os dois números primos devem ser diferentes." << endl << endl;
+            cout << "Os dois números primos devem ser diferentes." << endl
+                 << endl;
             q = 0;
         }
         else if (!(isPrime(q)))
         {
-            cout << "O número digitado não é primo." << endl << endl;
+            cout << "O número digitado não é primo." << endl
+                 << endl;
+            q = 0;
+        }
+        else if (q < 10)
+        {
+            cout << "O primo deve ser maior que 10" << endl
+                 << endl;
+            q = 0;
         }
     }
 
     int totiente = (p - 1) * (q - 1);
 
-    cout << endl << "Informe o expoente desejado.";
+    cout << endl
+         << "Informe o expoente desejado.";
 
-    cout << endl << "Gostaria de sugestões de expoentes? (S/N)" << endl;
+    cout << endl
+         << "Gostaria de sugestões de expoentes? (S/N)" << endl;
 
     char resposta;
     cin >> resposta;
-    
+
     int quantidade = 0;
 
-    if(resposta == 'S' || resposta == 's')
+    if (resposta == 'S' || resposta == 's')
     {
         cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
         cin >> quantidade;
 
-        if(quantidade < 2 || quantidade > 50)
+        if (quantidade < 2 || quantidade > 50)
         {
-            while(quantidade < 2 || quantidade > 50)
+            while (quantidade < 2 || quantidade > 50)
             {
 #ifdef _WIN32
                 system("cls");
@@ -316,20 +289,21 @@ void gerarChave()
             }
         }
 
-        cout << endl << "Aqui estão " << quantidade << " sugestões de expoentes: ";
+        cout << endl
+             << "Aqui estão " << quantidade << " sugestões de expoentes: ";
         sugerirExpoente(totiente, quantidade);
-
     }
     else if (resposta != 'N' && resposta != 'n')
     {
-        while(resposta != 'N' && resposta != 'n')
+        while (resposta != 'N' && resposta != 'n')
         {
-            if(resposta == 'S' || resposta == 's')
+            if (resposta == 'S' || resposta == 's')
             {
                 cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
                 cin >> quantidade;
 
-                cout << endl << "Aqui estão " << quantidade << " sugestões de expoentes: ";
+                cout << endl
+                     << "Aqui estão " << quantidade << " sugestões de expoentes: ";
                 sugerirExpoente(totiente, quantidade);
 
                 break;
@@ -341,11 +315,13 @@ void gerarChave()
             system("clear");
 #endif
 
-            cout << endl << "Os valores aceitos são: S para confirmar e N para negar." << endl;
-            cout << endl << "Gostaria de sugestões de expoentes? (S/N)" << endl;
+            cout << endl
+                 << "Os valores aceitos são: S para confirmar e N para negar." << endl;
+            cout << endl
+                 << "Gostaria de sugestões de expoentes? (S/N)" << endl;
 
             cin >> resposta;
-        } 
+        }
     }
 
     int expoente;
@@ -365,9 +341,10 @@ void gerarChave()
 
         cout << "O expoente deve ser maior que 1, menor que o totiente e relativamente primo ao totiente." << endl;
 
-        if(resposta == 'S' || resposta == 's')
+        if (resposta == 'S' || resposta == 's')
         {
-            cout << endl << "Aqui estão " << quantidade << " sugestões de expoentes: ";
+            cout << endl
+                 << "Aqui estão " << quantidade << " sugestões de expoentes: ";
             sugerirExpoente(totiente, quantidade);
         }
 
@@ -384,58 +361,20 @@ void gerarChave()
     return;
 }
 
-
-int MDC(int a, int b)
-{
-    while(b != 0)
-    {
-        int resto = a % b;
-
-        a = b;
-        b = resto;
-    }
-
-    return a;
-}
-
-
-int isPrime(int numero)
-{
-    if(numero <= 1)
-    {
-        return 0;
-    }
-
-    int i = 2;
-
-    while(i <= sqrt(numero))
-    {
-        if(numero % i == 0)
-        {
-            return 0;
-        }
-
-        i++;
-    }
-
-    return 1;
-}
-
-
-void sugerirExpoente(int totient, int quantidade) 
+void sugerirExpoente(int totient, int quantidade)
 {
     int expoente = 2;
 
     cout << "(";
 
-    for(int i = 1; i <= quantidade; i++)
+    for (int i = 1; i <= quantidade; i++)
     {
-        while(MDC(expoente, totient) != 1 && expoente < totient)
+        while (MDC(expoente, totient) != 1 && expoente < totient)
         {
             expoente += 1;
         }
 
-        if(expoente >= totient)
+        if (expoente >= totient)
         {
             break;
         }
@@ -448,13 +387,108 @@ void sugerirExpoente(int totient, int quantidade)
         {
             cout << ", ";
         }
-        else 
+        else
         {
             cout << ")";
         }
     }
     cout << endl;
 }
+
+void makePublicKey(int n, int e)
+{
+    ofstream chave_publica("chave-publica.txt");
+
+    if (chave_publica.is_open())
+    {
+        chave_publica << "n: " << n << endl;
+        chave_publica << "e: " << e << endl;
+        chave_publica.close();
+    }
+    else
+    {
+        cout << "Erro ao criar o arquivo da chave pública." << endl;
+    }
+}
+
+// ==================== CRIPTOGRAFIA ====================
+
+void criptografar()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+    cout << "======================================" << endl;
+    cout << "----------- CRIPTOGRAFIA -------------" << endl;
+    cout << "======================================" << endl
+         << endl;
+
+    getchar(); // nao estava lendo a mensagem pois estava sobrando algum caractere no buffer, provavelmente \n
+
+    cout << "Digite a mensagem a ser criptografada: ";
+
+    string frase;
+    getline(cin, frase);
+
+    transform(frase.begin(), frase.end(), frase.begin(), ::toupper);
+
+    cout << endl
+         << "Insira o \"n\" da chave pública: ";
+
+    int n;
+    cin >> n;
+
+    cout << "Insira o expoente \"e\" utilizado: ";
+
+    int e;
+    cin >> e;
+
+    funcaoCriptografia(frase, n, e);
+}
+
+void funcaoCriptografia(string frase, int n, int e)
+{
+    ofstream mensagem_criptografada("mensagem-criptografada.txt");
+
+    if (!mensagem_criptografada.is_open())
+    {
+        cout << "Erro ao criar o arquivo de mensagem criptografada." << endl;
+        return;
+    }
+
+    for (int i = 0; i < frase.length(); i++)
+    {
+        if (i != frase.length() - 1)
+        {
+            if (frase[i] != ' ')
+            {
+                mensagem_criptografada << exponenciacaoModular(frase[i] - 63, n, e) << ' ';
+            }
+            else
+            {
+                mensagem_criptografada << exponenciacaoModular(28, n, e) << ' ';
+            }
+        }
+
+        else
+        {
+            if (frase[i] != ' ')
+            {
+                mensagem_criptografada << exponenciacaoModular(frase[i] - 63, n, e);
+            }
+            else
+            {
+                mensagem_criptografada << exponenciacaoModular(28, n, e);
+            }
+        }
+    }
+
+    mensagem_criptografada.close();
+}
+
+// ==================== DESCRIPTOGRAFIA ====================
 
 void descriptografar()
 {
@@ -463,70 +497,83 @@ void descriptografar()
 #else
     system("clear");
 #endif
+    cout << "======================================" << endl;
+    cout << "---------- DESCRIPTOGRAFIA -----------" << endl;
+    cout << "======================================" << endl
+         << endl;
 
+    cout << "Siga as instruções para descriptografar a mensagem." << endl
+         << endl;
     cout << "Digite o p: ";
     int p;
     cin >> p;
+    cout << endl;
 
     cout << "Digite o q: ";
     int q;
     cin >> q;
+    cout << endl;
 
     cout << "Digite o e: ";
     int e;
     cin >> e;
+    cout << endl;
 
     int totient = (p - 1) * (q - 1);
     int produto = p * q;
 
-    while(MDC(e, totient) != 1)
+    while (MDC(e, totient) != 1)
     {
-        cout << "O e deve ser relativamente primo ao multiplicação de cada primo menos 1" << endl << endl;
+        cout << "O e deve ser relativamente primo ao multiplicação de cada primo menos 1" << endl
+             << endl;
         cout << "Digite novamente o \"e\": ";
         cin >> e;
     }
 
     int d = inversoModular(e, totient);
 
-    receberMensagemCriptografada(e, d, produto);
+    receberMensagemCriptografada(d, produto);
 }
 
-void receberMensagemCriptografada(int e, int d, int produto) 
+void receberMensagemCriptografada(int d, int produto)
 {
     getchar();
+
     string mensagem;
+
+    cout << "Digite a mensagem criptografada: ";
     getline(cin, mensagem);
+
     int caractere_atual;
 
     vector<int> mensagem_criptografada;
 
     stringstream percorrer_mensagem(mensagem);
-    while(percorrer_mensagem >> caractere_atual)
+    while (percorrer_mensagem >> caractere_atual)
     {
         mensagem_criptografada.push_back(caractere_atual);
     }
-    
-    gerarMensagemDescriptografada(mensagem_criptografada, mensagem_criptografada.size(), e, d, produto);
+
+    gerarMensagemDescriptografada(mensagem_criptografada, d, produto);
 }
 
-void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int tamanho, int e, int d, int produto)
+void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, int produto)
 {
     ofstream mensagem_descriptografada("mensagem-descriptografada.txt");
 
-    if(!mensagem_descriptografada.is_open())
+    if (!mensagem_descriptografada.is_open())
     {
         cout << "Erro ao criar o arquivo de mensagem descriptografada." << endl;
         return;
     }
 
     int caractere;
-    int teste;
 
-    for(int i = 0; i < tamanho; i++)
+    for (int i = 0; i < mensagem_criptografada.size(); i++)
     {
         caractere = exponenciacaoModular(mensagem_criptografada[i], produto, d);
-        
-        if(caractere != 28)
+
+        if (caractere != 28)
         {
             mensagem_descriptografada << (char)(caractere + 63);
         }
@@ -535,6 +582,6 @@ void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int tama
             mensagem_descriptografada << char(caractere + 4);
         }
     }
-    
+
     mensagem_descriptografada.close();
 }
