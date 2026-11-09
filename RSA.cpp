@@ -6,13 +6,16 @@
 #include <algorithm>
 #include <cctype>
 #include <sstream>
+#include <limits>
 
 using namespace std;
 
 #define int long long
 
-// Menu
+// Menu, limpa terminal e função de ler inteiro
 void menuInicial();
+void limpaTerminal();
+int lerInteiro(const string &mensagem);
 
 // Operações matemáticas
 int MDC(int a, int b);
@@ -34,6 +37,8 @@ void descriptografar();
 void receberMensagemCriptografada(int d, int produto);
 void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, int produto);
 
+// ==================== FUNÇÕES AUXILIARES =======================
+
 signed main()
 {
     menuInicial();
@@ -47,11 +52,8 @@ void menuInicial()
 
     while (opcao != 4)
     {
-#ifdef _WIN32
-        system("cls");
-#else
-        system("clear");
-#endif
+
+    limpaTerminal();
 
         cout << "======================================" << endl;
         cout << "--------- CRIPTOGRAFIA RSA -----------" << endl;
@@ -66,9 +68,7 @@ void menuInicial()
         cout << "4. Encerrar" << endl
              << endl;
 
-        cout << "Opcão escolhida: ";
-
-        cin >> opcao;
+        opcao = lerInteiro("Opção escolhida: ");
 
         if (opcao == 1)
         {
@@ -82,6 +82,35 @@ void menuInicial()
         {
             descriptografar();
         }
+    }
+}
+
+void limpaTerminal()
+{
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
+
+int lerInteiro(const string &mensagem)
+{
+    int valor;
+
+    while (true)
+    {
+        cout << mensagem;
+
+        if (cin >> valor && cin.peek() == '\n')
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return valor;
+        }
+
+        cout << "Entrada inválida. Digite apenas números inteiros." << endl << endl;
+        cin.clear();                                          // tira o cin do estado de falha
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');  // descarta o resto da linha
     }
 }
 
@@ -199,11 +228,7 @@ int exponenciacaoModular(int num_caractere, int n, int e)
 
 void gerarChave()
 {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+    limpaTerminal();
 
     cout << "======================================" << endl;
     cout << "------------ GERAR CHAVE -------------" << endl;
@@ -215,8 +240,7 @@ void gerarChave()
 
     while (!(isPrime(p)))
     {
-        cout << "Digite o primeiro número primo: ";
-        cin >> p;
+        p = lerInteiro("Digite o primeiro número primo: ");
 
         if (!(isPrime(p)))
         {
@@ -234,8 +258,7 @@ void gerarChave()
 
     while (!(isPrime(q)))
     {
-        cout << "Digite o segundo número primo: ";
-        cin >> q;
+        q = lerInteiro("Digite o segundo número primo: ");
 
         if (q == p)
         {
@@ -272,21 +295,15 @@ void gerarChave()
 
     if (resposta == 'S' || resposta == 's')
     {
-        cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
-        cin >> quantidade;
+        quantidade = lerInteiro("Gostaria de quantas sugestões? (mín: 2 / máx: 50)\n");
 
         if (quantidade < 2 || quantidade > 50)
         {
             while (quantidade < 2 || quantidade > 50)
             {
-#ifdef _WIN32
-                system("cls");
-#else
-                system("clear");
-#endif
+                limpaTerminal();
 
-                cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
-                cin >> quantidade;
+                quantidade = lerInteiro("Gostaria de quantas sugestões? (mín: 2 / máx: 50)\n");
             }
         }
 
@@ -300,8 +317,7 @@ void gerarChave()
         {
             if (resposta == 'S' || resposta == 's')
             {
-                cout << "Gostaria de quantas sugestões? (mín: 2 / máx: 50)" << endl;
-                cin >> quantidade;
+                quantidade = lerInteiro("Gostaria de quantas sugestões? (mín: 2 / máx: 50)\n");
 
                 cout << endl
                      << "Aqui estão " << quantidade << " sugestões de expoentes: ";
@@ -310,11 +326,7 @@ void gerarChave()
                 break;
             }
 
-#ifdef _WIN32
-            system("cls");
-#else
-            system("clear");
-#endif
+            limpaTerminal();
 
             cout << endl
                  << "Os valores aceitos são: S para confirmar e N para negar." << endl;
@@ -327,18 +339,13 @@ void gerarChave()
 
     int expoente;
 
-    cout << "Seu expoente: ";
-    cin >> expoente;
+    expoente = lerInteiro("Seu expoente: ");
 
     cout << endl;
 
     while (MDC(expoente, totiente) != 1 || expoente <= 1 || expoente >= totiente)
     {
-#ifdef _WIN32
-        system("cls");
-#else
-        system("clear");
-#endif
+        limpaTerminal();
 
         cout << "O expoente deve ser maior que 1, menor que o totiente e relativamente primo ao totiente." << endl;
 
@@ -349,8 +356,7 @@ void gerarChave()
             sugerirExpoente(totiente, quantidade);
         }
 
-        cout << "Seu expoente: ";
-        cin >> expoente;
+        expoente = lerInteiro("Seu expoente: ");
 
         cout << endl;
     }
@@ -416,17 +422,12 @@ void makePublicKey(int n, int e)
 
 void criptografar()
 {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+    limpaTerminal();
+    
     cout << "======================================" << endl;
     cout << "----------- CRIPTOGRAFIA -------------" << endl;
     cout << "======================================" << endl
          << endl;
-
-    getchar(); // nao estava lendo a mensagem pois estava sobrando algum caractere no buffer, provavelmente \n
 
     cout << "Digite a mensagem a ser criptografada: ";
 
@@ -434,17 +435,12 @@ void criptografar()
     getline(cin, frase);
 
     transform(frase.begin(), frase.end(), frase.begin(), ::toupper);
-
-    cout << endl
-         << "Insira o \"n\" da chave pública: ";
-
+    
     int n;
-    cin >> n;
-
-    cout << "Insira o expoente \"e\" utilizado: ";
+    n = lerInteiro("\nInsira o \"n\" da chave pública: ");
 
     int e;
-    cin >> e;
+    e = lerInteiro("Insira o expoente \"e\" utilizado: ");
 
     funcaoCriptografia(frase, n, e);
 }
@@ -493,11 +489,8 @@ void funcaoCriptografia(string frase, int n, int e)
 
 void descriptografar()
 {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+    limpaTerminal();
+
     cout << "======================================" << endl;
     cout << "---------- DESCRIPTOGRAFIA -----------" << endl;
     cout << "======================================" << endl
@@ -505,20 +498,15 @@ void descriptografar()
 
     cout << "Siga as instruções para descriptografar a mensagem." << endl
          << endl;
-    cout << "Digite o p: ";
     int p;
-    cin >> p;
-    cout << endl;
+    p = lerInteiro("Digite o p: ");
 
-    cout << "Digite o q: ";
     int q;
-    cin >> q;
-    cout << endl;
+    q = lerInteiro("Digite o q: ");
 
-    cout << "Digite o e: ";
     int e;
-    cin >> e;
-    cout << endl;
+    e = lerInteiro("Digite o e: ");
+
 
     int totient = (p - 1) * (q - 1);
     int produto = p * q;
@@ -527,8 +515,7 @@ void descriptografar()
     {
         cout << "O e deve ser relativamente primo ao multiplicação de cada primo menos 1" << endl
              << endl;
-        cout << "Digite novamente o \"e\": ";
-        cin >> e;
+        e = lerInteiro("Digite novamente o \"e\": ");
     }
 
     int d = inversoModular(e, totient);
@@ -538,8 +525,6 @@ void descriptografar()
 
 void receberMensagemCriptografada(int d, int produto)
 {
-    getchar();
-
     string mensagem;
 
     cout << "Digite a mensagem criptografada: ";
