@@ -13,9 +13,10 @@ using namespace std;
 
 #define int long long
 
-// Menu, limpa terminal e função de ler inteiro
+// Menu, limpa terminal, pausar tela e ler inteiros
 void menuInicial();
 void limpaTerminal();
+void pausarTela();
 int lerInteiro(const string &mensagem);
 
 // Operações matemáticas
@@ -53,8 +54,7 @@ void menuInicial()
 
     while (opcao != 4)
     {
-
-    limpaTerminal();
+        limpaTerminal();
 
         cout << "======================================" << endl;
         cout << "--------- CRIPTOGRAFIA RSA -----------" << endl;
@@ -93,6 +93,12 @@ void limpaTerminal()
     #else
         system("clear");
     #endif
+}
+
+void pausarTela()
+{
+    cout << endl << "Pressione Enter para voltar ao menu...";
+    cin.get();
 }
 
 int lerInteiro(const string &mensagem)
@@ -365,6 +371,7 @@ void gerarChave()
     int n = p * q;
 
     makePublicKey(n, expoente);
+    pausarTela();
 
     return;
 }
@@ -412,6 +419,7 @@ void makePublicKey(int n, int e)
         chave_publica << "n: " << n << endl;
         chave_publica << "e: " << e << endl;
         chave_publica.close();
+        cout << "Arquivo \"chave-publica.txt\" gerado com sucesso!" << endl;
     }
     else
     {
@@ -444,6 +452,7 @@ void criptografar()
     e = lerInteiro("Insira o expoente \"e\" utilizado: ");
 
     funcaoCriptografia(frase, n, e);
+    pausarTela();
 }
 
 void funcaoCriptografia(string frase, int n, int e)
@@ -486,6 +495,7 @@ void funcaoCriptografia(string frase, int n, int e)
     }
 
     mensagem_criptografada.close();
+    cout << endl << "Arquivo \"mensagem-criptografada.txt\" gerado com sucesso!" << endl;
 }
 
 // ==================== DESCRIPTOGRAFIA ====================
@@ -524,6 +534,7 @@ void descriptografar()
     int d = inversoModular(e, totient);
 
     receberMensagemCriptografada(d, n);
+    pausarTela();
 }
 
 void receberMensagemCriptografada(int d, int n)
@@ -575,4 +586,5 @@ void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, i
     }
 
     mensagem_descriptografada.close();
+    cout << endl << "Arquivo \"mensagem-descriptografada.txt\" gerado com sucesso!" << endl;
 }
