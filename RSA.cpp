@@ -7,6 +7,7 @@
 #include <cctype>
 #include <sstream>
 #include <limits>
+#include <cstdlib>
 
 using namespace std;
 
@@ -60,7 +61,7 @@ void menuInicial()
         cout << "======================================" << endl
              << endl;
 
-        cout << "ESCOLHA ENTRE AS 3 OPÇÕES A SEGUIR" << endl
+        cout << "ESCOLHA ENTRE AS 4 OPÇÕES A SEGUIR" << endl
              << endl;
         cout << "1. Gerar chave pública" << endl;
         cout << "2. Criptografar" << endl;
@@ -455,9 +456,11 @@ void funcaoCriptografia(string frase, int n, int e)
         return;
     }
 
-    for (int i = 0; i < frase.length(); i++)
+    int tamanho_mensagem = frase.length();
+
+    for (int i = 0; i < tamanho_mensagem; i++)
     {
-        if (i != frase.length() - 1)
+        if (i != tamanho_mensagem - 1)
         {
             if (frase[i] != ' ')
             {
@@ -509,7 +512,7 @@ void descriptografar()
 
 
     int totient = (p - 1) * (q - 1);
-    int produto = p * q;
+    int n = p * q;
 
     while (MDC(e, totient) != 1)
     {
@@ -520,10 +523,10 @@ void descriptografar()
 
     int d = inversoModular(e, totient);
 
-    receberMensagemCriptografada(d, produto);
+    receberMensagemCriptografada(d, n);
 }
 
-void receberMensagemCriptografada(int d, int produto)
+void receberMensagemCriptografada(int d, int n)
 {
     string mensagem;
 
@@ -540,10 +543,10 @@ void receberMensagemCriptografada(int d, int produto)
         mensagem_criptografada.push_back(caractere_atual);
     }
 
-    gerarMensagemDescriptografada(mensagem_criptografada, d, produto);
+    gerarMensagemDescriptografada(mensagem_criptografada, d, n);
 }
 
-void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, int produto)
+void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, int n)
 {
     ofstream mensagem_descriptografada("mensagem-descriptografada.txt");
 
@@ -555,9 +558,11 @@ void gerarMensagemDescriptografada(vector<int> &mensagem_criptografada, int d, i
 
     int caractere;
 
-    for (int i = 0; i < mensagem_criptografada.size(); i++)
+    int tamanho_mensagem_criptografada = mensagem_criptografada.size();
+
+    for (int i = 0; i < tamanho_mensagem_criptografada; i++)
     {
-        caractere = exponenciacaoModular(mensagem_criptografada[i], produto, d);
+        caractere = exponenciacaoModular(mensagem_criptografada[i], n, d);
 
         if (caractere != 28)
         {
